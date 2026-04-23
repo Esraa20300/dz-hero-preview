@@ -1,0 +1,123 @@
+/* ─────────────────────────────────────────────────────────────
+   Design Zone — Colors & Typography
+   Source: DZ-2025-Brand_Guidline-v2.pdf + CLAUDE.md
+   ───────────────────────────────────────────────────────────── */
+
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+:root {
+  /* ── The 4 official brand colors ── */
+  --dz-navy:        #2B3D4F;  /* Dark Navy — primary, dominant */
+  --dz-aqua:        #4FC8F4;  /* Aqua — accent, energy */
+  --dz-sea:         #CBEAFB;  /* Light Sea — secondary bg */
+  --dz-gray:        #E7E8E8;  /* Light Grey — canvas */
+
+  /* ── Supporting neutrals ── */
+  --dz-white:       #FFFFFF;
+  --dz-navy-deep:   #1A2D3E;  /* Slightly deeper navy for 3D bg */
+  --dz-text:        #2B3D4F;
+  --dz-text-muted:  #6B7E8F;
+  --dz-text-on-dark: #FFFFFF;
+  --dz-text-on-dark-muted: #A7BCCB;
+
+  /* ── Semantic foregrounds on navy ── */
+  --dz-border-dark:  rgba(255,255,255,0.08);
+  --dz-border-light: rgba(43,61,79,0.12);
+
+  /* ── Typography ── */
+  --dz-font: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --dz-fw-light: 300;
+  --dz-fw-regular: 400;
+  --dz-fw-semibold: 600;
+  --dz-fw-bold: 700;
+
+  /* Type scale — home hero optimized */
+  --dz-fs-caption:  12px;   /* eyebrow labels, ALLCAPS w/ tracking */
+  --dz-fs-body-sm:  14px;
+  --dz-fs-body:     16px;
+  --dz-fs-body-lg:  18px;
+  --dz-fs-h4:       22px;
+  --dz-fs-h3:       28px;
+  --dz-fs-h2:       40px;
+  --dz-fs-h1:       64px;    /* hero headline */
+  --dz-fs-display:  88px;    /* oversized display */
+
+  --dz-lh-tight:    1.05;
+  --dz-lh-snug:     1.2;
+  --dz-lh-body:     1.55;
+
+  --dz-tracking-eyebrow: 0.18em;
+  --dz-tracking-tight:   -0.02em;
+
+  /* ── Radius ── */
+  --dz-radius-sm: 6px;
+  --dz-radius:    10px;
+  --dz-radius-lg: 16px;
+  --dz-radius-pill: 999px;
+
+  /* ── Shadow ── */
+  --dz-shadow-sm: 0 1px 2px rgba(43,61,79,0.06), 0 1px 3px rgba(43,61,79,0.08);
+  --dz-shadow:    0 8px 24px rgba(43,61,79,0.10);
+  --dz-shadow-lg: 0 24px 60px rgba(43,61,79,0.18);
+  --dz-glow-aqua: 0 0 0 1px rgba(79,200,244,0.35), 0 10px 40px rgba(79,200,244,0.22);
+}
+
+/* ── Base ── */
+html, body {
+  font-family: var(--dz-font);
+  font-weight: var(--dz-fw-regular);
+  color: var(--dz-text);
+  background: var(--dz-white);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ── Semantic type ── */
+.dz-display {
+  font-weight: var(--dz-fw-bold);
+  font-size: var(--dz-fs-display);
+  line-height: var(--dz-lh-tight);
+  letter-spacing: var(--dz-tracking-tight);
+}
+.dz-h1 {
+  font-weight: var(--dz-fw-bold);
+  font-size: var(--dz-fs-h1);
+  line-height: var(--dz-lh-tight);
+  letter-spacing: var(--dz-tracking-tight);
+}
+.dz-h2 {
+  font-weight: var(--dz-fw-bold);
+  font-size: var(--dz-fs-h2);
+  line-height: var(--dz-lh-snug);
+  letter-spacing: -0.01em;
+}
+.dz-h3 {
+  font-weight: var(--dz-fw-semibold);
+  font-size: var(--dz-fs-h3);
+  line-height: var(--dz-lh-snug);
+}
+.dz-h4 {
+  font-weight: var(--dz-fw-semibold);
+  font-size: var(--dz-fs-h4);
+  line-height: var(--dz-lh-snug);
+}
+.dz-body {
+  font-weight: var(--dz-fw-regular);
+  font-size: var(--dz-fs-body);
+  line-height: var(--dz-lh-body);
+}
+.dz-body-lg {
+  font-weight: var(--dz-fw-regular);
+  font-size: var(--dz-fs-body-lg);
+  line-height: var(--dz-lh-body);
+}
+.dz-caption {
+  font-weight: var(--dz-fw-semibold);
+  font-size: var(--dz-fs-caption);
+  line-height: 1;
+  letter-spacing: var(--dz-tracking-eyebrow);
+  text-transform: uppercase;
+}
+.dz-muted  { color: var(--dz-text-muted); }
+.dz-on-dark { color: var(--dz-text-on-dark); }
+.dz-on-dark-muted { color: var(--dz-text-on-dark-muted); }

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <g id="dz">
+      <rect x="4" y="8" width="56" height="48" rx="2" fill="none" stroke="currentColor" stroke-width="2"></rect>
+      <path d="M12 16 L12 48 L26 48 C36 48 42 42 42 32 C42 22 36 16 26 16 Z M20 22 L26 22 C31 22 34 25 34 32 C34 39 31 42 26 42 L20 42 Z" fill="currentColor"></path>
+      <path d="M24 20 L50 20 L50 26 L34 42 L50 42 L50 48 L24 48 L24 42 L40 26 L24 26 Z" fill="currentColor" opacity="0.92"></path>
+    </g>
+  </defs>
+  <g color="#4FC8F4" opacity="0.08">
+    <use href="#dz" x="0" y="0"></use>
+    <use href="#dz" x="60" y="60" transform="scale(0.9)" transform-origin="60 60"></use>
+  </g>
+</svg>

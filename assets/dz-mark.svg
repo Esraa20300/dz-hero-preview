@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Design Zone mark">
+  <g fill="#2B3D4F">
+    <rect x="4" y="8" width="56" height="48" rx="2" fill="none" stroke="#2B3D4F" stroke-width="3"></rect>
+    <path d="M12 16 L12 48 L26 48 C36 48 42 42 42 32 C42 22 36 16 26 16 Z M20 22 L26 22 C31 22 34 25 34 32 C34 39 31 42 26 42 L20 42 Z"></path>
+    <path d="M24 20 L50 20 L50 26 L34 42 L50 42 L50 48 L24 48 L24 42 L40 26 L24 26 Z" opacity="0.92"></path>
+  </g>
+</svg>

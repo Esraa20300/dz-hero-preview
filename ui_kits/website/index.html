@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Design Zone — Home</title>
+<link rel="icon" href="../../assets/dz-mark.svg" type="image/svg+xml"/>
+<link rel="stylesheet" href="hero.css"/>
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+  // ── Tweakable defaults (persisted by host on change) ──
+  window.__bimTweaks = /*EDITMODE-BEGIN*/{
+    "offsetX": -0.6,
+    "offsetY": -1,
+    "offsetZ": 3.5,
+    "ringThickness": 0.02,
+    "buildingScale": 1.95,
+    "tickSize": 0.05,
+    "labelScale": 0.65,
+    "iconicStyle": false,
+    "ringScale": 0.9,
+    "trackHeight": 0.55,
+    "underGlowIntensity": 0.9,
+    "groundGlowOpacity": 0.1,
+    "highlightBrightness": 0.15,
+    "pastBrightness": 0,
+    "pulseSpeed": 0.2,
+    "highlightColor": "#4FC8F4"
+  }/*EDITMODE-END*/;
+</script>
+
+<script type="text/babel" src="BIMIconicStages.jsx"></script>
+<script type="text/babel" src="BIMScene.jsx"></script>
+<script type="text/babel" src="Hero.jsx"></script>
+<script type="text/babel">
+  const App = () => (
+    <>
+      <Navbar />
+      <Hero />
+      <TweaksPanel />
+    </>
+  );
+
+  // ── Tweaks panel ──
+  const { useState, useEffect } = React;
+  function TweaksPanel() {
+    const [visible, setVisible] = useState(false);
+    const [tweaks, setTweaks] = useState(window.__bimTweaks);
+
+    useEffect(() => {
+      const onMsg = (e) => {
+        if (e.data?.type === '__activate_edit_mode') setVisible(true);
+        if (e.data?.type === '__deactivate_edit_mode') setVisible(false);
+      };
+      window.addEventListener('message', onMsg);
+      window.parent.postMessage({type: '__edit_mode_available'}, '*');
+      return () => window.removeEventListener('message', onMsg);
+    }, []);
+
+    const update = (key, val) => {
+      const next = { ...tweaks, [key]: val };
+      setTweaks(next);
+      window.__bimTweaks = next;
+      // Live apply to the scene's world group
+      const st = window.__bimSceneState;
+      if (st?.world) {
+        st.world.position.x = next.offsetX;
+        st.world.position.y = next.offsetY;
+        st.world.position.z = next.offsetZ;
+      }
+      if (key === 'ringThickness' && st?.ringTube && st?.ringCurve && st?.THREE) {
+        st.ringTube.geometry.dispose();
+        st.ringTube.geometry = new st.THREE.TubeGeometry(st.ringCurve, 256, val, 12, true);
+      }
+      if (key === 'trackHeight' && st?.tileMeshes) {
+        const ratio = val / st.trackHeight;
+        st.tileMeshes.forEach(t => { t.mesh.scale.y = ratio; });
+        if (st.trackMesh) st.trackMesh.scale.y = ratio;
+        st.trackHeight = val;
+      }
+      if (key === 'ringScale' && st?.world) {
+        st.world.scale.setScalar(val);
+      }
+      if (key === 'buildingScale' && st) {
+        st.buildingScale = val;
+      }
+      if (key === 'labelScale' && st) {
+        st.labelScale = val;
+      }
+      if (key === 'underGlowIntensity' && st?.underGlow) {
+        st.underGlow.intensity = val;
+      }
+      if (key === 'groundGlowOpacity' && st?.groundGlow) {
+        st.groundGlow.material.opacity = val;
+      }
+      if (key === 'tickSize' && st?.tickMat) {
+        st.tickMat.size = val;
+      }
+      window.parent.postMessage({type: '__edit_mode_set_keys', edits: {[key]: val}}, '*');
+    };
+
+    if (!visible) return null;
+
+    const sliders = [
+      { key: 'offsetX', label: 'Ring X (horizontal)', min: -8, max: 8, step: 0.1 },
+      { key: 'offsetY', label: 'Ring Y (vertical)', min: -4, max: 4, step: 0.1 },
+      { key: 'offsetZ', label: 'Ring Z (depth)', min: -6, max: 14, step: 0.1 },
+      { key: 'ringThickness', label: 'Ring thickness', min: 0.01, max: 0.3, step: 0.01 },
+      { key: 'ringScale', label: 'Ring radius', min: 0.4, max: 2.2, step: 0.05 },
+      { key: 'trackHeight', label: 'Track height (3D depth)', min: 0.05, max: 1.8, step: 0.05 },
+      { key: 'buildingScale', label: 'Icon size (buildings)', min: 0.3, max: 2.5, step: 0.05 },
+      { key: 'labelScale', label: 'Label text size', min: 0.4, max: 2.5, step: 0.05 },
+      { key: 'tickSize', label: 'Tick dot size', min: 0.05, max: 0.6, step: 0.01 },
+      { key: 'underGlowIntensity', label: 'Hidden underglow intensity', min: 0, max: 8, step: 0.1 },
+      { key: 'groundGlowOpacity', label: 'Ground glow opacity', min: 0, max: 1.5, step: 0.05 },
+      { key: 'highlightBrightness', label: 'Active slice brightness', min: 0, max: 2, step: 0.05 },
+      { key: 'pastBrightness', label: 'Completed slice brightness', min: 0, max: 2, step: 0.05 },
+      { key: 'pulseSpeed', label: 'Active slice pulse speed', min: 0, max: 8, step: 0.2 },
+    ];
+
+    return (
+      <div className="dz-tweaks">
+        <div className="dz-tweaks__title">Tweaks</div>
+        <div className="dz-tweaks__subtitle">Ring location</div>
+        {sliders.map(s => (
+          <label key={s.key} className="dz-tweaks__row">
+            <span className="dz-tweaks__label">
+              {s.label}
+              <span className="dz-tweaks__value">{(tweaks[s.key] ?? 0).toFixed(2)}</span>
+            </span>
+            <input
+              type="range"
+              min={s.min} max={s.max} step={s.step}
+              value={tweaks[s.key] ?? 0}
+              onChange={e => update(s.key, parseFloat(e.target.value))}
+            />
+          </label>
+        ))}
+        <label className="dz-tweaks__row">
+          <span className="dz-tweaks__label">
+            Highlight color
+            <span className="dz-tweaks__value">{tweaks.highlightColor ?? '#4FC8F4'}</span>
+          </span>
+          <input
+            type="color"
+            value={tweaks.highlightColor ?? '#4FC8F4'}
+            onChange={e => update('highlightColor', e.target.value)}
+            style={{ width: '100%', height: 28, background: 'transparent', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 4, padding: 0 }}
+          />
+        </label>
+        <button
+          className="dz-tweaks__reset"
+          onClick={() => { ['offsetX','offsetY','offsetZ','ringThickness','ringScale','buildingScale','labelScale','tickSize'].forEach((k,i) => update(k, [0.1,-1.2,1.8,0.03,1,0.75,0.65,0.38][i])); }}
+        >Reset</button>
+      </div>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+
+<style>
+  .dz-tweaks {
+    position: fixed;
+    bottom: 20px; right: 20px;
+    z-index: 9999;
+    background: rgba(14, 22, 31, 0.96);
+    border: 1px solid rgba(79,200,244,0.3);
+    border-radius: 12px;
+    padding: 16px 18px;
+    width: 280px;
+    font-family: var(--dz-font, system-ui, sans-serif);
+    color: #fff;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    backdrop-filter: blur(12px);
+  }
+  .dz-tweaks__title {
+    font-size: 14px; font-weight: 700; letter-spacing: 0.04em;
+    text-transform: uppercase; color: #4FC8F4;
+  }
+  .dz-tweaks__subtitle {
+    font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 2px; margin-bottom: 14px;
+  }
+  .dz-tweaks__row {
+    display: block; margin-bottom: 12px; font-size: 12px;
+  }
+  .dz-tweaks__label {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 4px; color: rgba(255,255,255,0.85);
+  }
+  .dz-tweaks__value {
+    color: #4FC8F4; font-variant-numeric: tabular-nums; font-weight: 600;
+  }
+  .dz-tweaks input[type="range"] {
+    width: 100%; accent-color: #4FC8F4;
+  }
+  .dz-tweaks__reset {
+    margin-top: 6px;
+    background: transparent;
+    border: 1px solid rgba(79,200,244,0.4);
+    color: #4FC8F4;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .dz-tweaks__reset:hover { background: rgba(79,200,244,0.1); }
+</style>
+</body>
+</html>
